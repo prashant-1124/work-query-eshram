@@ -130,3 +130,28 @@ select sum(data_share_count) from tbl_aggregator_verified_data_shared where aggr
 select * from tbl_aggregator_verified_data_shared where file_type='2' and aggregator_platform_id = 10089 --5
 --API Platform Worker Utilization Count Uploaded
 select sum(data_share_count) from tbl_aggregator_verified_data_shared where file_type='2' and aggregator_platform_id = 10089 
+------------------------------------
+--Aggregator cycle 3 data analytics 
+------------------------------------
+SELECT
+    aggregator_name,count(1) as total_data,
+    SUM(CASE
+        WHEN LEN(worker_name) > 2
+         AND LEN(PAN) = 10
+         AND LEN(mobile_number) = 10
+         AND worker_name NOT LIKE '%[^a-zA-Z ]%'
+         AND PAN NOT LIKE '%[^a-zA-Z0-9]%'
+         AND mobile_number NOT LIKE '%[^0-9]%'
+        THEN 1 ELSE 0
+    END) AS good_data 
+	,
+	 SUM(CASE
+    WHEN LEN(worker_name) <= 2
+      OR LEN(PAN) <> 10
+      OR LEN(mobile_number) <> 10
+      OR worker_name LIKE '%[^a-zA-Z ]%'
+      OR PAN LIKE '%[^a-zA-Z0-9]%'
+      OR mobile_number LIKE '%[^0-9]%'
+    THEN 1 ELSE 0
+END) AS bad_data
+	from aggregator_provisional_uan_cycle3_max group by aggregator_name
