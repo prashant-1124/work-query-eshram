@@ -38,7 +38,7 @@ FROM (
                 THEN 1 ELSE 0
             END
         ) AS Has_Any_Scheme
-    FROM [bsm2m].[MemberScheme_Matrix_Dim] a
+    FROM [dbo].[data_scheme_mapping_11122026] a
     GROUP BY
         a.AadhaarHash512
 ) s
@@ -71,7 +71,7 @@ SELECT
     SUM(CASE WHEN a.Status_Of_DAY_NULM = 'Y' THEN 1 ELSE 0 END) AS Status_Of_DAY_NULM,
     SUM(CASE WHEN a.Status_Of_PMKISAN = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMKISAN,
 	SUM(CASE WHEN a.Status_Of_PMMVY = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMMVY
-	FROM [bsm2m].[MemberScheme_Matrix_Dim] a
+	FROM [dbo].[data_scheme_mapping_11122026] a
 	INNER JOIN worker_dim b ON a.AadhaarHash512 = b.Ad_Hashed_s512
 
 
@@ -103,7 +103,7 @@ SELECT
     SUM(CASE WHEN a.Status_Of_DAY_NULM = 'Y' THEN 1 ELSE 0 END) AS Status_Of_DAY_NULM,
     SUM(CASE WHEN a.Status_Of_PMKISAN = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMKISAN,
 	SUM(CASE WHEN a.Status_Of_PMMVY = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMMVY
-	FROM [bsm2m].[MemberScheme_Matrix_Dim] a
+	FROM [dbo].[data_scheme_mapping_11122026] a
 	INNER JOIN worker_dim b ON a.AadhaarHash512 = b.Ad_Hashed_s512
 
 
@@ -131,7 +131,7 @@ where  b.CurrentEshramStateCode = '24' GROUP BY b.CurrentPrimaryOccupation
 ----eshramworker registered on scheme
  SELECT
     b.CurrentEshramDistrictCode,count(1) as Total
-FROM [bsm2m].[MemberScheme_Matrix_Dim] a
+FROM [dbo].[data_scheme_mapping_11122026] a
 INNER JOIN worker_dim b
     ON a.AadhaarHash512 = b.Ad_Hashed_s512
 where b.CurrentEshramStateCode = '24' 
@@ -162,7 +162,7 @@ GROUP BY b.CurrentEshramDistrictCode
     SUM(CASE WHEN a.Status_Of_PMKISAN = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMKISAN,
     SUM(CASE WHEN a.Status_Of_PMMVY = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMMVY
 
-FROM [bsm2m].[MemberScheme_Matrix_Dim] a
+FROM [dbo].[data_scheme_mapping_11122026] a
 INNER JOIN worker_dim b
     ON a.AadhaarHash512 = b.Ad_Hashed_s512
 INNER JOIN [dbo].[unique_pw_worker_staged_uw_reg] u
@@ -191,7 +191,7 @@ GROUP BY b.CurrentEshramDistrictCode
     SUM(CASE WHEN a.Status_Of_PMKISAN = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMKISAN,
     SUM(CASE WHEN a.Status_Of_PMMVY = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMMVY
 
-FROM [bsm2m].[MemberScheme_Matrix_Dim] a
+FROM [dbo].[data_scheme_mapping_11122026] a
 INNER JOIN worker_dim b
     ON a.AadhaarHash512 = b.Ad_Hashed_s512
 	WHERE b.CurrentEshramStateCode ='9' and b.CurrentEshramDistrictCode='152'
@@ -202,8 +202,8 @@ INNER JOIN worker_dim b
 --------------------------------
 SELECT DISTINCT
     dim.AadhaarHash512,count(d.LocationStateCode as SchemeCode)
-FROM [bsm2m].[MemberScheme_Matrix_Dim] dim
-INNER JOIN [bsm2m].[MemberScheme_Matrix_Fact] f
+FROM [dbo].[data_scheme_mapping_11122026] dim
+INNER JOIN [dbo].[MemberScheme_Matrix_Fact] f
     ON f.DWH_MemberId = dim.DWH_MemberId
 LEFT JOIN [bsm].[MemberScheme_Lookup_Location_Dim] d
     ON d.LocationID = f.CurrentLocationID
@@ -215,8 +215,8 @@ group by d.LocationStateCode
 --------------------------------
 Important table for 37 schemes
 [bsm1m].[MemberScheme_Matrix_Fact_20240222]
-[bsm1m].[MemberScheme_Matrix_Dim_20240311]
+[bsm1m].[data_scheme_mapping_11122026_20240311]
 [bsm].[MemberScheme_Lookup_Location_Dim]
-[bsm1m].[MemberScheme_Matrix_Dim_20240311_bi_final]
-[bsm1m].[MemberScheme_Matrix_Dim_20240311]
+[bsm1m].[data_scheme_mapping_11122026_20240311_bi_final]
+[bsm1m].[data_scheme_mapping_11122026_20240311]
 ---------------------------------
