@@ -38,11 +38,11 @@ FROM (
                 THEN 1 ELSE 0
             END
         ) AS Has_Any_Scheme
-    FROM [dbo].[data_scheme_mapping_11122026] a
+    FROM [etl].[data_scheme_mapping] a
     GROUP BY
         a.AadhaarHash512
 ) s
-INNER JOIN worker_dim w
+INNER JOIN [dbo].[uw_registrations_main] w
     ON s.AadhaarHash512 = w.Ad_Hashed_s512
 WHERE
     s.Has_Any_Scheme = 1;
@@ -71,8 +71,8 @@ SELECT
     SUM(CASE WHEN a.Status_Of_DAY_NULM = 'Y' THEN 1 ELSE 0 END) AS Status_Of_DAY_NULM,
     SUM(CASE WHEN a.Status_Of_PMKISAN = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMKISAN,
 	SUM(CASE WHEN a.Status_Of_PMMVY = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMMVY
-	FROM [dbo].[data_scheme_mapping_11122026] a
-	INNER JOIN worker_dim b ON a.AadhaarHash512 = b.Ad_Hashed_s512
+	FROM [etl].[data_scheme_mapping] a
+	INNER JOIN [dbo].[uw_registrations_main] b ON a.AadhaarHash512 = b.Ad_Hashed_s512
 
 
 	WHERE 
@@ -103,8 +103,8 @@ SELECT
     SUM(CASE WHEN a.Status_Of_DAY_NULM = 'Y' THEN 1 ELSE 0 END) AS Status_Of_DAY_NULM,
     SUM(CASE WHEN a.Status_Of_PMKISAN = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMKISAN,
 	SUM(CASE WHEN a.Status_Of_PMMVY = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMMVY
-	FROM [dbo].[data_scheme_mapping_11122026] a
-	INNER JOIN worker_dim b ON a.AadhaarHash512 = b.Ad_Hashed_s512
+	FROM [etl].[data_scheme_mapping] a
+	INNER JOIN [dbo].[uw_registrations_main] b ON a.AadhaarHash512 = b.Ad_Hashed_s512
 
 
 	WHERE 
@@ -116,7 +116,7 @@ SELECT
  --PW worker
  SELECT
     b.CurrentEshramStateCode,FORMAT(RegistrationDate,'MMM') as Months,count(1) as Total
-FROM  worker_dim b
+FROM  [dbo].[uw_registrations_main] b
 INNER JOIN [dbo].[unique_pw_worker_staged_uw_reg] u
     ON u.ad_512 = b.Ad_Hashed_s512
 where  b.RegistrationDate>='2025-01-01 00:00:00.000' and b.RegistrationDate<'2026-01-01 00:00:00.000'
@@ -124,22 +124,22 @@ GROUP BY b.CurrentEshramStateCode,FORMAT(RegistrationDate,'MMM')
 --------
  SELECT
     b.CurrentPrimaryOccupation,count(1) as Total
-FROM  worker_dim b
+FROM  [dbo].[uw_registrations_main] b
 INNER JOIN [dbo].[unique_pw_worker_staged_uw_reg] u
     ON u.ad_512 = b.Ad_Hashed_s512
 where  b.CurrentEshramStateCode = '24' GROUP BY b.CurrentPrimaryOccupation
 ----eshramworker registered on scheme
  SELECT
     b.CurrentEshramDistrictCode,count(1) as Total
-FROM [dbo].[data_scheme_mapping_11122026] a
-INNER JOIN worker_dim b
+FROM [etl].[data_scheme_mapping] a
+INNER JOIN [dbo].[uw_registrations_main] b
     ON a.AadhaarHash512 = b.Ad_Hashed_s512
 where b.CurrentEshramStateCode = '24' 
 GROUP BY b.CurrentEshramDistrictCode
 ----eshramworker only registration
  SELECT
     b.CurrentEshramDistrictCode,count(1) as Total
-FROM worker_dim b
+FROM [dbo].[uw_registrations_main] b
 where b.CurrentEshramStateCode = '24' 
 GROUP BY b.CurrentEshramDistrictCode
 ----------
@@ -162,8 +162,8 @@ GROUP BY b.CurrentEshramDistrictCode
     SUM(CASE WHEN a.Status_Of_PMKISAN = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMKISAN,
     SUM(CASE WHEN a.Status_Of_PMMVY = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMMVY
 
-FROM [dbo].[data_scheme_mapping_11122026] a
-INNER JOIN worker_dim b
+FROM [etl].[data_scheme_mapping] a
+INNER JOIN [dbo].[uw_registrations_main] b
     ON a.AadhaarHash512 = b.Ad_Hashed_s512
 INNER JOIN [dbo].[unique_pw_worker_staged_uw_reg] u
     ON u.ad_512 = a.AadhaarHash512
@@ -191,8 +191,8 @@ GROUP BY b.CurrentEshramDistrictCode
     SUM(CASE WHEN a.Status_Of_PMKISAN = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMKISAN,
     SUM(CASE WHEN a.Status_Of_PMMVY = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMMVY
 
-FROM [dbo].[data_scheme_mapping_11122026] a
-INNER JOIN worker_dim b
+FROM [etl].[data_scheme_mapping] a
+INNER JOIN [dbo].[uw_registrations_main] b
     ON a.AadhaarHash512 = b.Ad_Hashed_s512
 	WHERE b.CurrentEshramStateCode ='9' and b.CurrentEshramDistrictCode='152'
 	group by b.CurrentEshramDistrictCode
@@ -202,7 +202,7 @@ INNER JOIN worker_dim b
 --------------------------------
 SELECT DISTINCT
     dim.AadhaarHash512,count(d.LocationStateCode as SchemeCode)
-FROM [dbo].[data_scheme_mapping_11122026] dim
+FROM [etl].[data_scheme_mapping] dim
 INNER JOIN [dbo].[MemberScheme_Matrix_Fact] f
     ON f.DWH_MemberId = dim.DWH_MemberId
 LEFT JOIN [bsm].[MemberScheme_Lookup_Location_Dim] d
