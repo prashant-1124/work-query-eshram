@@ -1,36 +1,36 @@
 --Platform worker and esham unorganised worker all query scheme wise also
  --PW worker
  SELECT
-    b.CurrentEshramStateCode,FORMAT(RegistrationDate,'MMM') as Months,count(1) as Total
+    b.current_state,FORMAT(RegistrationDate,'MMM') as Months,count(1) as Total
 FROM  uw_registrations_main b
 INNER JOIN [dbo].[unique_pw_worker_staged_uw_reg] u
     ON u.ad_512 = b.Ad_Hashed_s512
 where  b.RegistrationDate>='2025-01-01 00:00:00.000' and b.RegistrationDate<'2026-01-01 00:00:00.000'
-GROUP BY b.CurrentEshramStateCode,FORMAT(RegistrationDate,'MMM')
+GROUP BY b.current_state,FORMAT(RegistrationDate,'MMM')
 --------
  SELECT
     b.CurrentPrimaryOccupation,count(1) as Total
 FROM  uw_registrations_main b
 INNER JOIN [dbo].[unique_pw_worker_staged_uw_reg] u
     ON u.ad_512 = b.Ad_Hashed_s512
-where  b.CurrentEshramStateCode = '24' GROUP BY b.CurrentPrimaryOccupation
+where  b.current_state = '24' GROUP BY b.CurrentPrimaryOccupation
 ----eshramworker registered on scheme
  SELECT
-    b.CurrentEshramDistrictCode,count(1) as Total
-FROM [bsm2m].[MemberScheme_Matrix_Dim] a
+    b.current_district,count(1) as Total
+FROM [etl].[data_scheme_mapping]a
 INNER JOIN uw_registrations_main b
-    ON a.AadhaarHash512 = b.Ad_Hashed_s512
-where b.CurrentEshramStateCode = '24' 
-GROUP BY b.CurrentEshramDistrictCode
+    ON a.ad_hashed_s512 = b.Ad_Hashed_s512
+where b.current_state = '24' 
+GROUP BY b.current_district
 ----eshramworker only registration
  SELECT
-    b.CurrentEshramDistrictCode,count(1) as Total
+    b.current_district,count(1) as Total
 FROM uw_registrations_main b
-where b.CurrentEshramStateCode = '24' 
-GROUP BY b.CurrentEshramDistrictCode
+where b.current_state = '24' 
+GROUP BY b.current_district
 ----------
 --Platform worker
-  SELECT b.CurrentEshramDistrictCode,    
+  SELECT b.current_district,    
     SUM(CASE WHEN a.Status_Of_ONORC = 'Y' THEN 1 ELSE 0 END) AS Status_Of_ONORC,
     SUM(CASE WHEN a.Status_Of_PM_SVANIDHI = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PM_SVANIDHI,
     SUM(CASE WHEN a.Status_Of_MGNREGA = 'Y' THEN 1 ELSE 0 END) AS Status_Of_MGNREGA,
@@ -48,17 +48,17 @@ GROUP BY b.CurrentEshramDistrictCode
     SUM(CASE WHEN a.Status_Of_PMKISAN = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMKISAN,
     SUM(CASE WHEN a.Status_Of_PMMVY = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMMVY
 
-FROM [bsm2m].[MemberScheme_Matrix_Dim] a
+FROM [etl].[data_scheme_mapping]a
 INNER JOIN uw_registrations_main b
-    ON a.AadhaarHash512 = b.Ad_Hashed_s512
+    ON a.ad_hashed_s512 = b.Ad_Hashed_s512
 INNER JOIN [dbo].[unique_pw_worker_staged_uw_reg] u
-    ON u.ad_512 = a.AadhaarHash512
-WHERE b.CurrentEshramStateCode='24'
-GROUP BY b.CurrentEshramDistrictCode
+    ON u.ad_512 = a.ad_hashed_s512
+WHERE b.current_state='24'
+GROUP BY b.current_district
 ------------------------------
 --eshram worker registered on scheme
 
- SELECT b.CurrentEshramDistrictCode,
+ SELECT b.current_district,
     
     SUM(CASE WHEN a.Status_Of_ONORC = 'Y' THEN 1 ELSE 0 END) AS Status_Of_ONORC,
     SUM(CASE WHEN a.Status_Of_PM_SVANIDHI = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PM_SVANIDHI,
@@ -77,11 +77,11 @@ GROUP BY b.CurrentEshramDistrictCode
     SUM(CASE WHEN a.Status_Of_PMKISAN = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMKISAN,
     SUM(CASE WHEN a.Status_Of_PMMVY = 'Y' THEN 1 ELSE 0 END) AS Status_Of_PMMVY
 
-FROM [bsm2m].[MemberScheme_Matrix_Dim] a
+FROM [etl].[data_scheme_mapping]a
 INNER JOIN uw_registrations_main b
-    ON a.AadhaarHash512 = b.Ad_Hashed_s512
-	WHERE b.CurrentEshramStateCode ='9' and b.CurrentEshramDistrictCode='152'
-	group by b.CurrentEshramDistrictCode
+    ON a.ad_hashed_s512 = b.Ad_Hashed_s512
+	WHERE b.current_state ='9' and b.current_district='152'
+	group by b.current_district
 -----------------------------------------
 --Aggregator wise for count for data came from sftp
 SELECT u.aggregator_name,count(1) as Total
