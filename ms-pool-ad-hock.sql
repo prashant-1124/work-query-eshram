@@ -115,3 +115,10 @@ WHERE u.match_category <> 'sdx match'
       )
 group by u.aggregator_name
 ------------------------------------------
+--Number of Beedi workers covered under ONORC.
+select count(1) from [bsm2m].[MemberScheme_Matrix_Dim] where Status_Of_ONORC = 'Y' AND AadhaarHash512 in 
+(select ad_hashed_s512 from uw_registrations_main where primary_occupation IN ('7516.9900','7516.0200','7516.0500'))
+--Number of families of Beedi workers identified under ONRC.
+select count(DISTINCT SchemeFamilyReferenceId) from [bsm2m].[MemberScheme_Matrix_Dim] where SchemeFamilyReferenceId in (
+select SchemeFamilyReferenceId from [bsm2m].[MemberScheme_Matrix_Dim] where Status_Of_ONORC = 'Y' AND AadhaarHash512 in 
+(select ad_hashed_s512 from uw_registrations_main where primary_occupation IN ('7516.9900','7516.0200','7516.0500')))
